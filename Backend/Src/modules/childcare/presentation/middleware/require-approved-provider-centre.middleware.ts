@@ -11,7 +11,7 @@ export const requireApprovedProviderCentre: RequestHandler =
 
     try {
       const provider = await ProviderRegistrationModel.findById(providerId)
-        .select("status isActive");
+        .select("status isActive reviewNotes");
       if (!provider) {
         return response.status(404).json({ message: "Your daycare centre was not found." });
       }
@@ -24,9 +24,17 @@ export const requireApprovedProviderCentre: RequestHandler =
       if (provider.status !== "approved") {
         return response.status(403).json({
           code: "CENTRE_APPROVAL_REQUIRED",
+          status: provider.status,
+          reviewNotes: provider.reviewNotes,
           message: provider.status === "rejected"
-            ? "Your daycare centre was not approved. Review the admin feedback before using operational features."
-            : "Your daycare centre is awaiting admin approval before operational features are available.",
+            ? provider.reviewNotes
+              ? `Your daycare centre was not approved: ${provider.reviewNotes}`
+              : "Your daycare centre was not approved. Contact support for more information."
+            : provider.status === "corrections_requested"
+              ? provider.reviewNotes
+                ? `Admin changes are required before access is enabled: ${provider.reviewNotes}`
+                : "Admin changes are required before access is enabled."
+              : "Your registration is currently under review. Please wait for admin approval.",
         });
       }
       return next();

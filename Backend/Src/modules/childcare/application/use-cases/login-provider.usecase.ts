@@ -46,7 +46,8 @@ export class LoginProviderUseCase {
         status: application.status,
         reviewNotes: application.reviewNotes,
       },
-      dashboardAccess: application.isActive,
+      dashboardAccess:
+        application.isActive && application.status === "approved",
     };
   }
 }

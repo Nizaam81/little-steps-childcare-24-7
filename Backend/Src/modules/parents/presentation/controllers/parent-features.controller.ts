@@ -108,7 +108,6 @@ export class ParentFeaturesController {
       const centreFilter: Record<string, unknown> = {
         status: "approved",
         isActive: { $ne: false },
-        isAcceptingBookings: { $ne: false },
       };
       if (search) {
         const expression = safeRegex(search);
@@ -120,7 +119,7 @@ export class ParentFeaturesController {
       }
 
       const centres = await ProviderRegistrationModel.find(centreFilter)
-        .select("_id centreName address district ageGroups careTypes capacity openingTime closingTime dailyPrice monthlyPrice")
+        .select("_id centreName address district ageGroups careTypes capacity openingTime closingTime dailyPrice monthlyPrice isAcceptingBookings")
         .sort({ reviewedAt: -1, updatedAt: -1 });
       const centreIds = centres.map((centre) => centre._id);
       const [workspaces, feedback] = await Promise.all([
@@ -150,6 +149,7 @@ export class ParentFeaturesController {
             name: centre.centreName,
             address: centre.address,
             district: centre.district,
+            acceptingBookings: centre.isAcceptingBookings !== false,
             ageGroups: centre.ageGroups,
             careTypes: centre.careTypes,
             capacity: centre.capacity,

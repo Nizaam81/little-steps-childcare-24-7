@@ -45,6 +45,7 @@ const initialFilters: DashboardFilters = {
   age: "All",
   timing: "All",
   only24: false,
+  minPrice: "All",
   maxPrice: "All",
   sort: "recommended",
 };
@@ -68,6 +69,7 @@ function toParentDaycare(record: Awaited<ReturnType<typeof fetchCentres>>[number
     serverId: record.id,
     name: record.name,
     location: `${record.address}, ${record.district}`,
+    acceptingBookings: record.acceptingBookings,
     district: record.district,
     image: record.photos[0]?.url ?? daycares[0]?.image ?? "",
     rating: record.rating,
@@ -241,6 +243,7 @@ const ParentDashboard = () => {
     const results = centres.filter((center) => {
       const region = getRegionForDistrict(center.district ?? "");
       const locationText = `${center.district ?? ""} ${center.location} ${region?.name ?? ""}`.toLowerCase();
+      const hourlyPrice = center.pricePlans?.hourly ?? 0;
       const matchesSearch = `${center.name} ${locationText}`.includes(search);
       const [locationType, ...locationParts] = filters.location.split(":");
       const selectedLocation = locationParts.join(":").toLocaleLowerCase();
@@ -259,12 +262,20 @@ const ParentDashboard = () => {
         (filters.age === "All" || center.ages.some((age) => age.toLowerCase().includes(filters.age.toLowerCase()))) &&
         (filters.timing === "All" || center.timings.includes(filters.timing)) &&
         (!filters.only24 || center.available24) &&
-        (filters.maxPrice === "All" || center.price <= filters.maxPrice)
+        ((filters.minPrice === "All" && filters.maxPrice === "All") ||
+          (hourlyPrice > 0 &&
+            (filters.minPrice === "All" || hourlyPrice >= filters.minPrice) &&
+            (filters.maxPrice === "All" || hourlyPrice <= filters.maxPrice)))
       );
     });
 
     if (filters.sort === "rating") return [...results].sort((a, b) => b.rating - a.rating);
-    if (filters.sort === "price") return [...results].sort((a, b) => a.price - b.price);
+    if (filters.sort === "price") {
+      return [...results].sort(
+        (a, b) =>
+          (a.pricePlans?.hourly || a.price) - (b.pricePlans?.hourly || b.price),
+      );
+    }
     return results;
   }, [centres, filters]);
 

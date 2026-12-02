@@ -51,9 +51,15 @@ const DaycareDiscovery = ({
   const updateFilter = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = event.target;
     resetPage();
+    const filterValue =
+      name === "minPrice" || name === "maxPrice"
+        ? value === ""
+          ? "All"
+          : Number(value)
+        : value;
     onFiltersChange({
       ...filters,
-      [name]: name === "maxPrice" && value !== "All" ? Number(value) : value,
+      [name]: filterValue,
     });
   };
 
@@ -65,6 +71,7 @@ const DaycareDiscovery = ({
       age: "All",
       timing: "All",
       only24: false,
+      minPrice: "All",
       maxPrice: "All",
       sort: "recommended",
     });
@@ -75,6 +82,7 @@ const DaycareDiscovery = ({
     filters.location !== "All",
     filters.timing !== "All",
     filters.only24,
+    filters.minPrice !== "All",
     filters.maxPrice !== "All",
   ].filter(Boolean).length;
 
@@ -174,11 +182,35 @@ const DaycareDiscovery = ({
               <option>All</option><option>Day</option><option>Night</option><option>Emergency</option>
             </select>
           </div>
-          <div>
-            <label htmlFor="price-filter" className="mb-2 block text-xs font-bold uppercase tracking-wide text-[#687a88]">Monthly budget</label>
-            <select id="price-filter" name="maxPrice" value={filters.maxPrice} onChange={updateFilter} className="w-full rounded-xl border border-[#dce8e2] bg-white p-3 text-sm font-medium text-[#26384b] outline-none transition focus:border-[#278a70] focus:ring-2 focus:ring-[#d7eee4]">
-              <option value="All">Any price</option><option value={3000}>Up to ₹3,000</option><option value={4000}>Up to ₹4,000</option><option value={5000}>Up to ₹5,000</option><option value={6000}>Up to ₹6,000</option>
-            </select>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block">
+              <span className="mb-2 block text-xs font-bold uppercase tracking-wide text-[#687a88]">Min hourly rate</span>
+              <input
+                type="number"
+                name="minPrice"
+                min={0}
+                max={100000}
+                value={filters.minPrice === "All" ? "" : filters.minPrice}
+                onChange={updateFilter}
+                placeholder="Any"
+                aria-label="Minimum hourly rate in rupees"
+                className="w-full rounded-xl border border-[#dce8e2] bg-white p-3 text-sm font-medium text-[#26384b] outline-none focus:border-[#278a70] focus:ring-2 focus:ring-[#d7eee4]"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-2 block text-xs font-bold uppercase tracking-wide text-[#687a88]">Max hourly rate</span>
+              <input
+                type="number"
+                name="maxPrice"
+                min={0}
+                max={100000}
+                value={filters.maxPrice === "All" ? "" : filters.maxPrice}
+                onChange={updateFilter}
+                placeholder="Any"
+                aria-label="Maximum hourly rate in rupees"
+                className="w-full rounded-xl border border-[#dce8e2] bg-white p-3 text-sm font-medium text-[#26384b] outline-none focus:border-[#278a70] focus:ring-2 focus:ring-[#d7eee4]"
+              />
+            </label>
           </div>
           <label className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${filters.only24 ? "border-[#9ccfba] bg-[#f0f8f4]" : "border-[#dce8e2] bg-white hover:bg-[#fbfdfc]"}`}>
             <input

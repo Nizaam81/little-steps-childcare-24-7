@@ -29,8 +29,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/register" element={<ParentRegistration />} />
-        <Route path="/login" element={<GuestRoute><ParentLogin /></GuestRoute>} />
-        <Route path="/admin/login" element={<GuestRoute><AdminLogin /></GuestRoute>} />
+        <Route path="/login" element={<GuestRoute role="parent"><ParentLogin /></GuestRoute>} />
+        <Route path="/admin/login" element={<GuestRoute role="admin"><AdminLogin /></GuestRoute>} />
         <Route path="/admin/dashboard" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />
         <Route path="/parent/dashboard" element={<ProtectedRoute role="parent"><ParentDashboard /></ProtectedRoute>} />
         <Route path="/terms" element={<TermsPage />} />
@@ -73,7 +73,7 @@ export default function App() {
           </Suspense>
         }
       />
-      <Route path="/provider/login" element={<GuestRoute><ProviderLogin /></GuestRoute>} />
+      <Route path="/provider/login" element={<GuestRoute role="provider"><ProviderLogin /></GuestRoute>} />
       <Route path="/provider/dashboard" element={<ProtectedRoute role="provider"><ProviderDashboard /></ProtectedRoute>} />
       <Route
         path="*"

@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import {
+  authStorageKeys,
   validateAuthSession,
   type AuthRole,
 } from "./authSession";
@@ -31,7 +32,7 @@ const loginPaths: Record<AuthRole, string> = {
 
 type RouteState =
   | { status: "checking" }
-  | { status: "ready"; role: AuthRole | null }
+  | { status: "ready"; role: AuthRole | null; userId: string | null }
   | { status: "error" };
 
 export default function AuthRoute({
@@ -53,30 +54,51 @@ export default function AuthRoute({
         if (active && requiredRole && hadSession && !role) {
           sessionStorage.setItem(`${requiredRole}SessionExpired`, "true");
         }
-        if (guestOnly && !role) {
+        if (guestOnly && !requiredRole && !role) {
           for (const candidate of ["provider", "admin"] as const) {
             const candidateHadSession = Boolean(
               localStorage.getItem(sessionKeys[candidate].access) ||
               localStorage.getItem(sessionKeys[candidate].refresh),
             );
-            const candidateRole = await validateAuthSession(sessionKeys[candidate]);
-            if (active && candidateHadSession && !candidateRole) {
+            const candidateSession = await validateAuthSession(sessionKeys[candidate]);
+            if (active && candidateHadSession && !candidateSession) {
               sessionStorage.setItem(`${candidate}SessionExpired`, "true");
             }
-            if (candidateRole) {
-              if (active) setState({ status: "ready", role: candidateRole });
+            if (candidateSession) {
+              if (active) {
+                setState({
+                  status: "ready",
+                  role: candidateSession.role,
+                  userId: candidateSession.id,
+                });
+              }
               return;
             }
           }
         }
-        if (active) setState({ status: "ready", role });
+        if (active) {
+          setState({
+            status: "ready",
+            role: role?.role ?? null,
+            userId: role?.id ?? null,
+          });
+        }
       })
       .catch(() => {
         if (active) setState({ status: "error" });
       });
 
+    const onStorageChange = (event: StorageEvent) => {
+      if (event.key === null || authStorageKeys.includes(event.key as (typeof authStorageKeys)[number])) {
+        setState({ status: "checking" });
+        setAttempt((current) => current + 1);
+      }
+    };
+    window.addEventListener("storage", onStorageChange);
+
     return () => {
       active = false;
+      window.removeEventListener("storage", onStorageChange);
     };
   }, [attempt, guestOnly, requiredRole]);
 
@@ -118,5 +140,9 @@ export default function AuthRoute({
   if (requiredRole && state.role !== requiredRole) {
     return <Navigate to={dashboardPaths[state.role]} replace />;
   }
-  return children;
+  return (
+    <Fragment key={`${state.role}:${state.userId}`}>
+      {children}
+    </Fragment>
+  );
 }

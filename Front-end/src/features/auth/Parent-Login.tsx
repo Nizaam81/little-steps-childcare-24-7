@@ -15,6 +15,7 @@ import {
 import toast from "react-hot-toast";
 import apiClient from "../../config/axios";
 import { getApiErrorMessage } from "../../utils/api-error-message";
+import { clearAllAuthSessions } from "./authSession";
 
 interface LoginFormValues {
   email: string;
@@ -67,6 +68,7 @@ export default function Login() {
         throw new Error("The login response did not include a refresh token.");
       }
 
+      clearAllAuthSessions();
       localStorage.setItem("parentToken", accessToken);
       localStorage.setItem("parentRefreshToken", response.data.refreshToken);
       toast.success(

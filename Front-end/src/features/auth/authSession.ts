@@ -9,6 +9,15 @@ type SessionKeys = {
 };
 
 export type AuthRole = "parent" | "provider" | "admin";
+export type AuthSession = { id: string; role: AuthRole };
+export const authStorageKeys = [
+  "parentToken",
+  "parentRefreshToken",
+  "providerToken",
+  "providerRefreshToken",
+  "adminToken",
+  "adminRefreshToken",
+] as const;
 
 type RetriableConfig = InternalAxiosRequestConfig & { retriedAfterRefresh?: boolean };
 
@@ -90,6 +99,11 @@ export function clearAuthSession(keys: SessionKeys): void {
   localStorage.removeItem(keys.refresh);
 }
 
+export function clearAllAuthSessions(): void {
+  for (const key of authStorageKeys) localStorage.removeItem(key);
+  localStorage.removeItem("providerIdentity");
+}
+
 function getSessionClient(keys: SessionKeys): AxiosInstance {
   const cached = sessionClients.get(keys.access);
   if (cached) return cached;
@@ -106,7 +120,7 @@ function getSessionClient(keys: SessionKeys): AxiosInstance {
 
 export async function validateAuthSession(
   keys: SessionKeys,
-): Promise<AuthRole | null> {
+): Promise<AuthSession | null> {
   if (
     !localStorage.getItem(keys.access) &&
     !localStorage.getItem(keys.refresh)
@@ -116,11 +130,15 @@ export async function validateAuthSession(
 
   try {
     const response = await getSessionClient(keys).get<{
-      user?: { role?: unknown };
+      user?: { id?: unknown; role?: unknown };
     }>("/session");
+    const id = response.data.user?.id;
     const role = response.data.user?.role;
-    if (role === "parent" || role === "provider" || role === "admin") {
-      return role;
+    if (
+      typeof id === "string" &&
+      (role === "parent" || role === "provider" || role === "admin")
+    ) {
+      return { id, role };
     }
     throw new Error("The session response did not contain a valid user role.");
   } catch (error: unknown) {

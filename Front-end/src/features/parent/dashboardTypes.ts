@@ -4,6 +4,7 @@ export type Daycare = {
   district?: string;
   name: string;
   location: string;
+  acceptingBookings?: boolean;
   image: string;
   rating: number;
   reviews: number;
@@ -41,6 +42,7 @@ export type DashboardFilters = {
   age: string;
   timing: string;
   only24: boolean;
+  minPrice: number | "All";
   maxPrice: number | "All";
   sort: string;
 };

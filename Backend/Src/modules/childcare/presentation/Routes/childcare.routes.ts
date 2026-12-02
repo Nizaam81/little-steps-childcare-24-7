@@ -11,6 +11,7 @@ import { ProviderRegistrationController } from "../controllers/provider-registra
 import { ProviderLoginController } from "../controllers/provider-login.controller.js";
 import { providerDocumentUpload } from "../middleware/upload-provider-documents.js";
 import { requireRole } from "../../../../shared/middlewares/require-auth.middleware.js";
+import { requireApprovedProviderCentre } from "../middleware/require-approved-provider-centre.middleware.js";
 import { providerWorkspaceRoutes } from "./provider-workspace.routes.js";
 import { providerSubscriptionRoutes } from "../../../subscriptions/presentation/Routes/provider-subscription.routes.js";
 
@@ -66,6 +67,7 @@ childcareRoutes.use(
 childcareRoutes.use(
   "/subscription",
   requireRole("provider"),
+  requireApprovedProviderCentre,
   providerSubscriptionRoutes,
 );
 

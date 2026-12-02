@@ -119,10 +119,19 @@ const DaycareCard = ({
           <button
             type="button"
             onClick={() => isActiveBookingCentre ? onViewDetails(center) : onBook(center)}
-            disabled={hasActiveBooking && !isActiveBookingCentre}
+            disabled={
+              center.acceptingBookings === false ||
+              (hasActiveBooking && !isActiveBookingCentre)
+            }
             className="flex items-center gap-2 rounded-xl bg-[#278a70] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1f755f] disabled:cursor-not-allowed disabled:bg-slate-300"
           >
-            {isActiveBookingCentre ? "Live camera access" : hasActiveBooking ? "Booking active" : "Request care"} <ArrowRight size={16} />
+            {isActiveBookingCentre
+              ? "Live camera access"
+              : center.acceptingBookings === false
+                ? "Not accepting"
+                : hasActiveBooking
+                  ? "Booking active"
+                  : "Request care"} <ArrowRight size={16} />
           </button>
         </div>
       </div>

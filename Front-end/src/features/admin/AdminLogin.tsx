@@ -14,6 +14,7 @@ import {
   Heart,
 } from "lucide-react";
 import { getApiErrorMessage } from "../../utils/api-error-message";
+import { clearAllAuthSessions } from "../auth/authSession";
 import { adminApi } from "./adminApi";
 
 interface AdminLoginForm {
@@ -59,6 +60,7 @@ const AdminLogin = () => {
         throw new Error("The login response did not include a refresh token.");
       }
 
+      clearAllAuthSessions();
       localStorage.setItem("adminToken", response.data.token);
       localStorage.setItem("adminRefreshToken", response.data.refreshToken);
       toast.success(

@@ -6,6 +6,7 @@ export type CentreRecord = {
   name: string;
   address: string;
   district: string;
+  acceptingBookings: boolean;
   ageGroups: string[];
   careTypes: string[];
   capacity: number;
