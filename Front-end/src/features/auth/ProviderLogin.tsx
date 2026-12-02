@@ -17,7 +17,7 @@ import {
 import { useForm } from "react-hook-form";
 import { toast } from "react-hot-toast";
 import { getApiErrorMessage } from "../../utils/api-error-message";
-import { clearAllAuthSessions } from "./authSession";
+import { clearAuthSession } from "./authSession";
 import {
   loginProvider,
   type ProviderLoginResponse,
@@ -82,7 +82,11 @@ export default function ProviderLogin() {
         throw new Error("The server returned an unexpected provider login response.");
       }
 
-      clearAllAuthSessions();
+      clearAuthSession({
+        access: "providerToken",
+        refresh: "providerRefreshToken",
+      });
+      localStorage.removeItem(providerIdentityStorageKey);
       if (result.dashboardAccess) {
         if (typeof result.token !== "string" || !result.token) {
           throw new Error(

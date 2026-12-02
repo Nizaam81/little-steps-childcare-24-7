@@ -10,14 +10,6 @@ type SessionKeys = {
 
 export type AuthRole = "parent" | "provider" | "admin";
 export type AuthSession = { id: string; role: AuthRole };
-export const authStorageKeys = [
-  "parentToken",
-  "parentRefreshToken",
-  "providerToken",
-  "providerRefreshToken",
-  "adminToken",
-  "adminRefreshToken",
-] as const;
 
 type RetriableConfig = InternalAxiosRequestConfig & { retriedAfterRefresh?: boolean };
 
@@ -97,11 +89,6 @@ export function installAuthInterceptors(
 export function clearAuthSession(keys: SessionKeys): void {
   localStorage.removeItem(keys.access);
   localStorage.removeItem(keys.refresh);
-}
-
-export function clearAllAuthSessions(): void {
-  for (const key of authStorageKeys) localStorage.removeItem(key);
-  localStorage.removeItem("providerIdentity");
 }
 
 function getSessionClient(keys: SessionKeys): AxiosInstance {

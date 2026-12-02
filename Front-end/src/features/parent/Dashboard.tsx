@@ -182,6 +182,39 @@ const ParentDashboard = () => {
 
   useEffect(() => {
     let active = true;
+    let refreshing = false;
+    const refreshApprovedCentres = async () => {
+      if (refreshing) return;
+      refreshing = true;
+      try {
+        const centreRecords = await fetchCentres();
+        if (active) setCentres(centreRecords.map(toParentDaycare));
+      } catch (error: unknown) {
+        if (!active) return;
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          clearAuthSession({ access: "parentToken", refresh: "parentRefreshToken" });
+          navigate("/login", { replace: true });
+          return;
+        }
+        toast.error(getApiErrorMessage(error, "Unable to refresh approved daycare centres."));
+      } finally {
+        refreshing = false;
+      }
+    };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshApprovedCentres();
+    };
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [navigate]);
+
+  useEffect(() => {
+    let active = true;
     const loadDashboard = async () => {
       try {
         const [

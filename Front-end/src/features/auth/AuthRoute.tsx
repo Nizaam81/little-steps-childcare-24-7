@@ -1,7 +1,6 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import {
-  authStorageKeys,
   validateAuthSession,
   type AuthRole,
 } from "./authSession";
@@ -89,7 +88,7 @@ export default function AuthRoute({
       });
 
     const onStorageChange = (event: StorageEvent) => {
-      if (event.key === null || authStorageKeys.includes(event.key as (typeof authStorageKeys)[number])) {
+      if (event.key === null || event.key === keys.access || event.key === keys.refresh) {
         setState({ status: "checking" });
         setAttempt((current) => current + 1);
       }
